@@ -1,0 +1,3 @@
+PASS: 6 test suites, 24065 checks
+{"agents":3000,"ticks":120,"workers":2,"elapsed_ms":1.81783,"checksum":"948d844d33033440"}
+PASS: 6 test suites, 24065 checks

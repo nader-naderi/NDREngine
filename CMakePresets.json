@@ -1,0 +1,17 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {"name":"windows-x64","displayName":"Windows x64 (Visual Studio)","generator":"Visual Studio 17 2022","architecture":"x64","binaryDir":"${sourceDir}/build/windows-x64"},
+    {"name":"portable-release","displayName":"Portable Release","generator":"Unix Makefiles","binaryDir":"${sourceDir}/build/portable-release","cacheVariables":{"CMAKE_BUILD_TYPE":"Release","NDR_BUILD_SANDBOX":"OFF"}}
+  ],
+  "buildPresets":[
+    {"name":"win-debug","configurePreset":"windows-x64","configuration":"Debug"},
+    {"name":"win-release","configurePreset":"windows-x64","configuration":"Release"},
+    {"name":"portable-release","configurePreset":"portable-release"}
+  ],
+  "testPresets":[
+    {"name":"win-debug","configurePreset":"windows-x64","configuration":"Debug","output":{"outputOnFailure":true}},
+    {"name":"win-release","configurePreset":"windows-x64","configuration":"Release","output":{"outputOnFailure":true}},
+    {"name":"portable-release","configurePreset":"portable-release","output":{"outputOnFailure":true}}
+  ]
+}
