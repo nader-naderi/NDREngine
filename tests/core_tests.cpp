@@ -4,6 +4,7 @@
 #include "ndr/scene.hpp"
 #include "ndr/timing.hpp"
 #include "ndr/spatial.hpp"
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstdint>
@@ -121,10 +122,50 @@ void spatial() {
     grid.query({0,0,0},10000,result);
     require(result.size()==5,"grid broad-query fallback");
     throws<std::invalid_argument>([&]{grid.query({0,0,0},-1,result);});
-    auto invalid=points;invalid.push_back({std::numeric_limits<float>::infinity(),0,0});
+    // Construct the complete fixture directly. Copying a vector of five
+    // elements then appending a sixth triggered a GCC 15/libstdc++
+    // inlining array-bounds diagnostic under -Werror in the verification job.
+    // The test requires an invalid final position, not vector reallocation.
+    const std::array<ndr::Vec3,6> invalid{{
+        {0,0,0},{1,0,1},{-1,2,-1},{3,0,3},{0,8,0},
+        {std::numeric_limits<float>::infinity(),0,0}
+    }};
     throws<std::out_of_range>([&]{grid.rebuild(invalid);});
     grid.query({0,0,0},0,result);
-    require(result.size()==2,"failed rebuild preserves prior grid");
+    require(result==std::vector<std::size_t>{0,4},"failed rebuild preserves exact prior index");
+    grid.query({0,0,0},10000,result);
+    require(result==std::vector<std::size_t>{0,1,2,3,4},"failed rebuild preserves all positions");
+
+    const std::array<ndr::Vec3,2> badZ{{{0,0,0},{0,0,std::numeric_limits<float>::quiet_NaN()}}};
+    throws<std::out_of_range>([&]{grid.rebuild(badZ);});
+    grid.query({0,0,0},1.5,result);
+    require(result==std::vector<std::size_t>{0,1,2,4},"invalid Z preserves previous index");
+    throws<std::invalid_argument>([&]{grid.query({0,0,0},std::numeric_limits<double>::infinity(),result);});
+
+    // Compare indexed and broad-query paths against a direct scan
+    // with an independent, deterministic point set (including duplicates).
+    std::vector<ndr::Vec3> sample;
+    for(int z=-8;z<=8;++z)
+        for(int x=-8;x<=8;++x)
+            sample.push_back({static_cast<float>(x),static_cast<float>(x+z),static_cast<float>(z)});
+    sample.push_back({0,99,0});
+    grid.rebuild(sample);
+    const std::array<ndr::Vec3,3> centers{{{0,0,0},{-3,50,5},{8,0,-8}}};
+    for(auto center:centers) {
+        for(double radius:{0.0,1.0,2.5,20.0}) {
+            std::vector<std::size_t> expected;
+            for(std::size_t i=0;i<sample.size();++i) {
+                const double x=static_cast<double>(sample[i].x)-center.x;
+                const double z=static_cast<double>(sample[i].z)-center.z;
+                if(x*x+z*z<=radius*radius) expected.push_back(i);
+            }
+            grid.query(center,radius,result);
+            require(result==expected,"grid matches sorted direct-scan reference");
+        }
+    }
+    grid.rebuild(std::span<const ndr::Vec3>{});
+    grid.query({0,0,0},1,result);
+    require(result.empty(),"empty rebuild clears previous grid");
 }
 void scene() {
     ndr::JobSystem one(0),many(4);
