@@ -2,7 +2,7 @@
 
 A native C++20 engine foundation, built for Nader Naderi's transition from C#/Unity systems engineering to native game-engine engineering.
 
-**Release scope:** a compact, dependency-light engine kernel and Windows rendering sandbox. This is a foundation release, not a feature-complete alternative to Unity or Unreal. The portable core was built and tested in the supplied Linux environment; the Win32/D3D11 code is provided as source and must be compiled and smoke-tested with the Windows SDK before claiming Windows support is verified.
+**Release scope:** a compact, dependency-light engine kernel and Windows rendering sandbox. This is a foundation release, not a feature-complete alternative to Unity or Unreal. The [December 31, 2026 CI run](https://github.com/nader-naderi/NDREngine/actions/runs/52945894999) on commit `c08f20c` verified Linux CMake Release build, core/headless tests and sanitizer checks; Windows CMake Debug and Release builds (including `ndr_sandbox.exe`) and 2/2 CTest cases in each configuration passed. This verifies compilation and headless/core behavior, **not interactive D3D11 rendering or frame rate**. Test the Windows sandbox on a real desktop before claiming GUI support.
 
 ## Run on your Windows workstation
 
